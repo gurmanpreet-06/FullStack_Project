@@ -1,0 +1,20 @@
+.draft-card{
+    border:1px solid #ddd;
+    border-radius:15px;
+    padding:18px;
+    transition:.3s;
+    background:white;
+}
+
+.draft-card:hover{
+    transform:translateY(-4px);
+    box-shadow:0 10px 25px rgba(0,0,0,.12);
+}
+
+.draft-card h5{
+    font-weight:700;
+}
+
+.draft-card .badge{
+    font-size:.85rem;
+}
