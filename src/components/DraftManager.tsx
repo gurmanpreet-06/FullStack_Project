@@ -1,13 +1,23 @@
 import { useSelector } from "react-redux";
+import type { RootState } from "../app/store";
+import type { Draft } from "../types/draft";
+import type { UserRole } from "../types/auth";
 import "../styles/draft.css";
+
+interface DraftManagerProps {
+  onEdit: (draft: Draft) => void;
+  onDelete: (id: number) => void;
+  role: UserRole | undefined;
+}
 
 function DraftManager({
   onEdit,
   onDelete,
-}) {
+  role,
+}: DraftManagerProps) {
 
   const drafts = useSelector(
-    (state) => state.drafts.drafts
+    (state: RootState) => state.drafts.drafts
   );
 
   return (
@@ -28,7 +38,7 @@ function DraftManager({
 
         ) : (
 
-          drafts.map((draft, index) => (
+          drafts.map((draft: Draft, index: number) => (
 
             <div
               key={draft.id}
@@ -53,7 +63,7 @@ function DraftManager({
 
               <div className="mb-2">
 
-                {draft.selectedPlatforms.map((platform) => (
+                {draft.selectedPlatforms.map((platform: string) => (
 
                   <span
                     key={platform}
@@ -67,17 +77,29 @@ function DraftManager({
               </div>
 
               <button
-                className="btn btn-warning btn-sm me-2"
-                onClick={() => onEdit(draft)}
+                  className="btn btn-warning btn-sm me-2"
+                  disabled={role === "Viewer"}
+                  title={
+                      role === "Viewer"
+                          ? "Viewer cannot edit drafts."
+                          : ""
+                  }
+                  onClick={() => onEdit(draft)}
               >
-                ✏ Edit
+                  ✏ Edit
               </button>
 
               <button
-                className="btn btn-danger btn-sm"
-                onClick={() => onDelete(draft.id)}
+                  className="btn btn-danger btn-sm"
+                  disabled={role !== "Admin"}
+                  title={
+                      role !== "Admin"
+                          ? "Only Admin can delete drafts."
+                          : ""
+                  }
+                  onClick={() => onDelete(draft.id)}
               >
-                🗑 Delete
+                  🗑 Delete
               </button>
 
             </div>

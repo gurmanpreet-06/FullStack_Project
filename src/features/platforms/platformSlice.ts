@@ -1,6 +1,10 @@
-import { createSlice } from "@reduxjs/toolkit";
+import { createSlice, PayloadAction } from "@reduxjs/toolkit";
 
-const initialState = {
+interface PlatformState {
+    selectedPlatforms: string[];
+}
+
+const initialState: PlatformState = {
     selectedPlatforms: [],
 };
 
@@ -9,13 +13,18 @@ const platformSlice = createSlice({
     initialState,
 
     reducers: {
-        togglePlatform: (state, action) => {
+        togglePlatform: (
+            state,
+            action: PayloadAction<string>
+        ) => {
+
             const platform = action.payload;
 
             if (state.selectedPlatforms.includes(platform)) {
-                state.selectedPlatforms = state.selectedPlatforms.filter(
-                    (item) => item !== platform
-                );
+                state.selectedPlatforms =
+                    state.selectedPlatforms.filter(
+                        (item) => item !== platform
+                    );
             } else {
                 state.selectedPlatforms.push(platform);
             }
@@ -25,7 +34,10 @@ const platformSlice = createSlice({
             state.selectedPlatforms = [];
         },
 
-        setPlatforms: (state, action) => {
+        setPlatforms: (
+            state,
+            action: PayloadAction<string[]>
+        ) => {
             state.selectedPlatforms = action.payload;
         },
     },
@@ -37,4 +49,4 @@ export const {
     setPlatforms,
 } = platformSlice.actions;
 
-export default platformSlice.reducer;
+export default platformSlice.reducer;   

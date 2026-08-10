@@ -1,7 +1,13 @@
 import { createSlice } from "@reduxjs/toolkit";
+import type { Draft } from "../../types/draft";
+
+interface DraftState {
+    drafts: Draft[];
+    editingDraftId: number | null;
+}
 
 const initialState = {
-    drafts: JSON.parse(localStorage.getItem("drafts")) || [],
+    drafts: JSON.parse(localStorage.getItem("drafts") ?? "[]"),
     editingDraftId: null,
 };
 
@@ -21,7 +27,7 @@ const draftsSlice = createSlice({
 
         deleteDraft: (state, action) => {
             state.drafts = state.drafts.filter(
-                (draft) => draft.id !== action.payload
+                (draft: Draft) => draft.id !== action.payload
             );
 
             localStorage.setItem(
@@ -32,7 +38,7 @@ const draftsSlice = createSlice({
 
         updateDraft: (state, action) => {
             const index = state.drafts.findIndex(
-                (draft) => draft.id === action.payload.id
+                (draft: Draft) => draft.id === action.payload.id
             );
 
             if (index !== -1) {

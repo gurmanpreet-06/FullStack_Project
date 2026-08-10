@@ -1,11 +1,15 @@
-import { createSlice } from "@reduxjs/toolkit";
+import { createSlice, PayloadAction } from "@reduxjs/toolkit";
+import type { PostState } from "../../types/post";
 
-const initialState = {
+const initialState: PostState = {
     currentPost: {
         text: "",
         image: null,
     },
-    publishedPosts: [],
+    publishedPosts: 
+        JSON.parse(
+            localStorage.getItem("publishedPosts") || "[]"
+        ),
 };
 
 const postsSlice = createSlice({
@@ -13,11 +17,17 @@ const postsSlice = createSlice({
     initialState,
 
     reducers: {
-        setPostText: (state, action) => {
+        setPostText: (
+            state,
+            action: PayloadAction<string>
+        ) => {
             state.currentPost.text = action.payload;
         },
 
-        setPostImage: (state, action) => {
+        setPostImage: (
+            state,
+            action: PayloadAction<string | null>
+        ) => {
             state.currentPost.image = action.payload;
         },
 
@@ -31,8 +41,15 @@ const postsSlice = createSlice({
         publishPost: (state) => {
             state.publishedPosts.push({
                 id: Date.now(),
-                ...state.currentPost,
+                text: state.currentPost.text,
+                image: state.currentPost.image,
+                publishedAt: new Date().toLocaleString(),
             });
+
+            localStorage.setItem(
+                "publishedPosts",
+                JSON.stringify(state.publishedPosts)
+            );
 
             state.currentPost = {
                 text: "",

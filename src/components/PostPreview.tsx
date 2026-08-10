@@ -1,13 +1,14 @@
 import { useSelector } from "react-redux";
+import type { RootState } from "../app/store";
 
 function PostPreview() {
 
-  const post = useSelector((state) => state.posts.currentPost.text);
+  const post = useSelector((state: RootState) => state.posts.currentPost.text);
 
-  const image = useSelector((state) => state.posts.currentPost.image);
+  const image = useSelector((state: RootState) => state.posts.currentPost.image);
 
   const selectedPlatforms = useSelector(
-    (state) => state.platforms.selectedPlatforms
+    (state: RootState) => state.platforms.selectedPlatforms
   );
 
   return (
@@ -45,7 +46,7 @@ function PostPreview() {
           )}
 
           <div className="mb-3">
-            {selectedPlatforms.map((platform) => (
+            {selectedPlatforms.map((platform: string) => (
               <span
                 key={platform}
                 className="badge bg-primary me-2"

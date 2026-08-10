@@ -1,9 +1,13 @@
 import { useDispatch } from "react-redux";
 import { togglePlatform } from "../features/platforms/platformSlice";
 
+interface PlatformSelectorProps {
+  selectedPlatforms: string[];
+}
+
 function PlatformSelector({
   selectedPlatforms,
-}) {
+}: PlatformSelectorProps) {
 
   const dispatch = useDispatch();
 
@@ -16,7 +20,6 @@ function PlatformSelector({
 
   return (
     <div className="card shadow-lg border-0 rounded-4">
-
       <div className="card-body">
 
         <h4 className="fw-bold mb-4">
@@ -62,7 +65,6 @@ function PlatformSelector({
         ))}
 
       </div>
-
     </div>
   );
 }

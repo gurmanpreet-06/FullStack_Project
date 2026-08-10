@@ -1,6 +1,7 @@
 //Importing necessary libraries and components
 import { useState } from "react";
 import { useSelector, useDispatch } from "react-redux";
+import type { RootState, AppDispatch } from "../app/store";
 import PostComposer from "./PostComposer";
 import PlatformSelector from "./PlatformSelector";
 import ValidationPanel from "./ValidationPanel";
@@ -8,6 +9,10 @@ import PostPreview from "./PostPreview";
 import "../styles/dashboard.css";
 import DraftManager from "./DraftManager";
 import { saveDraftApi } from "../services/mockApi";
+import type { Draft } from "../types/draft";
+import { logout } from "../features/auth/authSlice";
+import { useNavigate } from "react-router-dom";
+import PublishedPosts from "./PublishedPosts";
 
 import {
     setPostText,
@@ -36,26 +41,38 @@ function Dashboard() {
   const [loading, setLoading] = useState(false);
   const [publishLoading, setPublishLoading] = useState(false);
 
-  const dispatch = useDispatch();
+  const dispatch = useDispatch<AppDispatch>();
+
+  const navigate = useNavigate();
+
+  const user = useSelector(
+      (state: RootState) => state.auth.user
+  );
+
+  const role = user?.role;
 
   const post = useSelector(
-    (state) => state.posts.currentPost.text
+    (state: RootState) => state.posts.currentPost.text
   );
 
   const image = useSelector(
-    (state) => state.posts.currentPost.image
+    (state: RootState) => state.posts.currentPost.image
   );
 
   const selectedPlatforms = useSelector(
-    (state) => state.platforms.selectedPlatforms
+    (state: RootState) => state.platforms.selectedPlatforms
   );
 
   const drafts = useSelector(
-    (state) => state.drafts.drafts
+    (state: RootState) => state.drafts.drafts
+  );
+
+  const publishedPosts = useSelector(
+    (state: RootState) => state.posts.publishedPosts
   );
 
   const editingDraftId = useSelector(
-    (state) => state.drafts.editingDraftId
+    (state: RootState) => state.drafts.editingDraftId
   );
 
 
@@ -103,6 +120,14 @@ function Dashboard() {
     }
   };
 
+  const handleLogout = () => {
+
+    dispatch(logout());
+
+    navigate("/login");
+
+  };
+
   const handlePublishPost = async () => {
 
     if (post.trim() === "") {
@@ -136,12 +161,18 @@ function Dashboard() {
 
         await new Promise((resolve) => setTimeout(resolve, 1500));
 
+        // Save the post in Redux + localStorage
+        dispatch(publishPost());
+
+        // Clear selected platforms
+        dispatch(clearPlatforms());
+
+        // Clear editing mode if any
+        dispatch(clearEditingDraftId());
+
         alert(`🎉 Post Published Successfully!
 
-  Platforms: ${selectedPlatforms.join(", ")}`);
-
-        dispatch(clearCurrentPost());
-        dispatch(clearPlatforms());
+        Platforms: ${selectedPlatforms.join(", ")}`);
 
     } catch (error) {
 
@@ -155,7 +186,7 @@ function Dashboard() {
 
   };
 
-  const editDraft = (draft) => {
+  const editDraft = (draft: Draft) => {
 
     dispatch(setPostText(draft.post));
     dispatch(setPostImage(draft.image));
@@ -164,7 +195,7 @@ function Dashboard() {
 
   };
 
-  const handleDeleteDraft = (id) => {
+  const handleDeleteDraft = (id: number) => {
 
     if (window.confirm("Delete this draft?")) {
         dispatch(deleteDraft(id));
@@ -178,15 +209,44 @@ function Dashboard() {
 
       {/* Hero */}
 
-      <div className="hero text-center mb-5">
+      <div className="hero mb-5">
 
-        <h1 className="display-5 fw-bold text-dark">
-          Multi Platform Social Dashboard
-        </h1>
+        <div className="d-flex justify-content-between align-items-center">
 
-        <p className="lead text-secondary">
-          Create Once • Publish Everywhere
-        </p>
+            <div>
+
+                <h1 className="display-5 fw-bold text-dark">
+                    Multi Platform Social Dashboard
+                </h1>
+
+                <p className="lead text-secondary">
+                    Create Once • Publish Everywhere
+                </p>
+
+            </div>
+
+            <div className="text-end">
+
+                <h5 className="mb-1">
+                    👤 {user?.username}
+                </h5>
+
+                <small className="text-muted">
+                    Role : {role}
+                </small>
+
+                <br />
+
+                <button
+                    className="btn btn-danger btn-sm mt-2"
+                    onClick={handleLogout}
+                >
+                    Logout
+                </button>
+
+            </div>
+
+        </div>
 
       </div>
 
@@ -200,9 +260,9 @@ function Dashboard() {
 
             <i className="bi bi-file-post fs-1 text-primary"></i>
 
-            <h5 className="mt-2">Posts Created</h5>
+            <h5 className="mt-2">Published Posts</h5>
 
-            <h2>1</h2>
+            <h2>{publishedPosts.length}</h2>
 
           </div>
 
@@ -252,6 +312,7 @@ function Dashboard() {
               editingDraftId={editingDraftId}
               loading={loading}
               publishLoading={publishLoading}
+              role={role}
           />
 
         </div>
@@ -278,11 +339,15 @@ function Dashboard() {
 
         <PostPreview />
 
+        <PublishedPosts />
+
         <DraftManager
         
             onEdit={editDraft}
 
             onDelete={handleDeleteDraft}
+
+            role={role}
 
         />
 

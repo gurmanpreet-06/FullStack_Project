@@ -1,18 +1,25 @@
 import { useSelector } from "react-redux";
+import type { RootState } from "../app/store";
+
+interface ValidationRule {
+    name: string;
+    valid: boolean;
+    message: string;
+}
 
 function ValidationPanel() {
 
-  const post = useSelector((state) => state.posts.currentPost.text);
+  const post = useSelector((state: RootState) => state.posts.currentPost.text);
 
-  const image = useSelector((state) => state.posts.currentPost.image);
+  const image = useSelector((state: RootState) => state.posts.currentPost.image);
 
   const selectedPlatforms = useSelector(
-    (state) => state.platforms.selectedPlatforms
+    (state: RootState) => state.platforms.selectedPlatforms
   );
 
-  const rules = [];
+  const rules: ValidationRule[] = [];
 
-  selectedPlatforms.forEach((platform) => {
+  selectedPlatforms.forEach((platform: string) => {
 
     switch (platform) {
 
@@ -27,7 +34,7 @@ function ValidationPanel() {
       case "Instagram":
         rules.push({
           name: "Instagram",
-          valid: image,
+          valid: !!image,
           message: image
             ? "Image Uploaded"
             : "Image Required"
