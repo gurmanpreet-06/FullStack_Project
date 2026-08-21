@@ -1,6 +1,7 @@
 import { useDispatch } from "react-redux";
 import type { AppDispatch } from "../app/store";
 import type { UserRole } from "../types/auth";
+import { useState } from "react";
 
 import {
     setPostText,
@@ -12,6 +13,7 @@ interface PostComposerProps {
     image: string | null;
     saveDraft: () => void;
     publishPost: () => void;
+    schedulePost: (scheduledAt: string) => void;
     editingDraftId: number | null;
     loading: boolean;
     publishLoading: boolean;
@@ -23,6 +25,7 @@ function PostComposer({
     image,
     saveDraft,
     publishPost,
+    schedulePost,
     editingDraftId,
     loading,
     publishLoading,
@@ -46,6 +49,8 @@ function PostComposer({
         }
 
     };
+    
+    const [scheduledAt, setScheduledAt] = useState("");
 
     return (
 
@@ -205,6 +210,8 @@ function PostComposer({
                                 )}
                             </button>
 
+                            {/* Publish Button */}
+
                             <button
                                 className="btn btn-primary"
                                 onClick={publishPost}
@@ -223,7 +230,7 @@ function PostComposer({
                                         <span
                                             className="spinner-border spinner-border-sm me-2"
                                             role="status"
-                                        />
+                                        ></span>
                                         Publishing...
                                     </>
                                 ) : (
@@ -232,6 +239,53 @@ function PostComposer({
                                         Publish Post
                                     </>
                                 )}
+                            </button>
+
+
+                            {/* Schedule Date & Time */}
+
+                            <div className="mt-3">
+
+                                <label className="form-label fw-bold">
+                                    Schedule Date & Time
+                                </label>
+
+                                <input
+                                    type="datetime-local"
+                                    className="form-control"
+                                    value={scheduledAt}
+                                    onChange={(e) => setScheduledAt(e.target.value)}
+                                />
+
+                            </div>
+
+
+                            {/* Schedule Button */}
+
+                            <button
+                                className="btn btn-warning mt-2"
+                                onClick={() => {
+
+                                    if (post.trim() === "" && !image) {
+                                        alert(
+                                            "Please write a post or add an image first."
+                                        );
+                                        return;
+                                    }
+
+                                    if (!scheduledAt) {
+                                        alert("Please select a date and time.");
+                                        return;
+                                    }
+
+                                    schedulePost(scheduledAt);
+                                    setScheduledAt("");
+
+                                }}
+                                disabled={role === "Viewer"}
+                            >
+                                <i className="bi bi-calendar-event me-2"></i>
+                                Schedule Post
                             </button>
 
                         </div>

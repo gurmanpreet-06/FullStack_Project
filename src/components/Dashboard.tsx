@@ -13,12 +13,15 @@ import type { Draft } from "../types/draft";
 import { logout } from "../features/auth/authSlice";
 import { useNavigate } from "react-router-dom";
 import PublishedPosts from "./PublishedPosts";
+import Calendar from "./Calendar";
 
 import {
     setPostText,
     setPostImage,
     clearCurrentPost,
     publishPost,
+    schedulePost,
+    reschedulePost,
 } from "../features/posts/postsSlice";
 
 import {
@@ -203,6 +206,46 @@ function Dashboard() {
 
   };
 
+  const handleSchedulePost = (scheduledAt: string) => {
+
+    if (selectedPlatforms.length === 0) {
+        alert("Please select at least one platform.");
+        return;
+    }
+
+    if (selectedPlatforms.includes("Instagram") && !image) {
+        alert("Instagram requires an image.");
+        return;
+    }
+
+    if (
+        selectedPlatforms.includes("X") &&
+        post.length > 280
+    ) {
+        alert("X allows only 280 characters.");
+        return;
+    }
+
+    if (
+        selectedPlatforms.includes("LinkedIn") &&
+        post.length > 3000
+    ) {
+        alert("LinkedIn allows only 3000 characters.");
+        return;
+    }
+
+    dispatch(
+        schedulePost({
+            scheduledAt,
+            platforms: selectedPlatforms,
+        })
+    );
+
+    dispatch(clearPlatforms());
+
+    alert("📅 Post scheduled successfully!");
+};
+
   return (
 
     <div className="container-fluid py-4">
@@ -309,6 +352,7 @@ function Dashboard() {
               image={image}
               saveDraft={handleSaveDraft}
               publishPost={handlePublishPost}
+              schedulePost={handleSchedulePost}
               editingDraftId={editingDraftId}
               loading={loading}
               publishLoading={publishLoading}
@@ -351,6 +395,11 @@ function Dashboard() {
 
         />
 
+      </div>
+
+      {/* Calendar */}
+      <div className="mt-4">
+          <Calendar />    
       </div>
 
       {/* Footer */}

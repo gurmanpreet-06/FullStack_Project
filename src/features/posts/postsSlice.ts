@@ -6,10 +6,14 @@ const initialState: PostState = {
         text: "",
         image: null,
     },
-    publishedPosts: 
-        JSON.parse(
-            localStorage.getItem("publishedPosts") || "[]"
-        ),
+
+    publishedPosts: JSON.parse(
+        localStorage.getItem("publishedPosts") || "[]"
+    ),
+
+    scheduledPosts: JSON.parse(
+        localStorage.getItem("scheduledPosts") || "[]"
+    ),
 };
 
 const postsSlice = createSlice({
@@ -56,6 +60,53 @@ const postsSlice = createSlice({
                 image: null,
             };
         },
+
+        schedulePost: (
+            state,
+            action: PayloadAction<{
+                scheduledAt: string;
+                platforms: string[];
+            }>
+        ) => {
+            state.scheduledPosts.push({
+                id: Date.now(),
+                text: state.currentPost.text,
+                image: state.currentPost.image,
+                scheduledAt: action.payload.scheduledAt,
+                platforms: action.payload.platforms,
+            });
+
+            localStorage.setItem(
+                "scheduledPosts",
+                JSON.stringify(state.scheduledPosts)
+            );
+
+            state.currentPost = {
+                text: "",
+                image: null,
+            };
+        },
+
+        reschedulePost: (
+            state,
+            action: PayloadAction<{
+                id: number;
+                scheduledAt: string;
+            }>
+        ) => {
+            const post = state.scheduledPosts.find(
+                (post) => post.id === action.payload.id
+            );
+
+            if (post) {
+                post.scheduledAt = action.payload.scheduledAt;
+            }
+
+            localStorage.setItem(
+                "scheduledPosts",
+                JSON.stringify(state.scheduledPosts)
+            );
+        },
     },
 });
 
@@ -64,6 +115,8 @@ export const {
     setPostImage,
     clearCurrentPost,
     publishPost,
+    schedulePost,
+    reschedulePost,
 } = postsSlice.actions;
 
 export default postsSlice.reducer;
