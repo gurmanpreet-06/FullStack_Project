@@ -18,7 +18,7 @@ function Login() {
         let role: UserRole | null = null;
 
         if (password !== "123456") {
-            alert("Invalid Password");
+            alert("Invalid Password");  
             return;
         }
 
